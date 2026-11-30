@@ -25,6 +25,8 @@ sealed interface MapUiState {
     data class Error(val message: String) : MapUiState
 }
 
+private var currentVersion: Int? = null
+
 class MapViewModel(app: Application) : AndroidViewModel(app) {
 
     private val cacheFile = File(app.filesDir, "map_cache.json")
@@ -33,12 +35,16 @@ class MapViewModel(app: Application) : AndroidViewModel(app) {
 
     val state: StateFlow<MapUiState> = _state
 
+
     init { load() }
 
     fun load() {
         viewModelScope.launch {
             val cached = readCache()
-            if(cached != null) _state.value = Success(cached.payload)
+            currentVersion = cached?.version
+            if(cached != null) {
+                _state.value = Success(cached.payload)
+            }
             else _state.value = MapUiState.Loading
 
             try{
@@ -46,6 +52,7 @@ class MapViewModel(app: Application) : AndroidViewModel(app) {
                 if ( cached == null || latest.version > cached.version){
                     val fresh = ApiClient.api.getMap()
                     writeCache(fresh)
+                    currentVersion = fresh.version
                     _state.value = Success(fresh.payload)
                 }
             } catch (e: CancellationException) {
@@ -57,6 +64,21 @@ class MapViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
         }
+    }
+
+    suspend fun checkForUpdate() {
+        if (_state.value !is MapUiState.Success) return   // load() owns the other states
+        try {
+            val latest = ApiClient.api.getMapVersion().version
+            if (latest != currentVersion) {
+                val fresh = ApiClient.api.getMap()
+                writeCache(fresh)
+                currentVersion = fresh.version
+                _state.value = MapUiState.Success(fresh.payload)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) { /* offline: keep showing the current map */ }
     }
 
     private suspend fun readCache(): MapResponse? = withContext(Dispatchers.IO) {

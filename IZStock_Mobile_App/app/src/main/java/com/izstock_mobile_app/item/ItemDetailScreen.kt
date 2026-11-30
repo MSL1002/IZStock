@@ -117,8 +117,8 @@ fun ItemDetails(
 
         lateinit var location: String
 
-        if(item.aisleNumber !== null && item.shelfId !== null) {
-            "Aisle: ${item.aisleNumber}, Shelf: ${item.shelfId}".also { location = it }
+        if(item.aisleNumber !== null) {
+            "Aisle: ${item.aisleNumber}".also { location = it }
         }
 
         Card(Modifier.fillMaxWidth()){
@@ -128,7 +128,6 @@ fun ItemDetails(
                     location ?: "Location unknown",
                     style = MaterialTheme.typography.bodyLarge
                 )
-                Text("SKU: ${item.sku}", style = MaterialTheme.typography.bodySmall)
             }
         }
 
