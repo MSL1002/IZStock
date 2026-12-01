@@ -35,7 +35,7 @@ exports.create = (body, role) => {
     };
     db.transaction(() => {
         itemModel.create(item);
-        logModel.write({ action: 'create', entityType: 'item', entityId: sku, performedBy: role });
+        logModel.write({ action: 'create', entityType: 'item', entityId: sku, performedBy: role, details: { name: item.name } });
     })();
     return itemModel.findBySku(sku);
 };
@@ -58,8 +58,9 @@ exports.update = (sku, body, role) => {
 
 exports.remove = (sku, role) => {
     db.transaction(() => {
+        item = itemModel.findBySku(sku);
         if (!itemModel.remove(sku)) throw new AppError(404, 'NOT_FOUND', 'Item not found');
-        logModel.write({ action: 'delete', entityType: 'item', entityId: sku, performedBy: role });
+        logModel.write({ action: 'delete', entityType: 'item', entityId: sku, performedBy: role, details: { name: item.name } });
     })();
 };
 

@@ -1,18 +1,18 @@
 const db = require('../db.js');
 
 const toLog = (row) => row && ({
-  action: row.action,
-  entityType: row.entity_type,
-  entityId: row.entity_id,
-  performedBy: row.performed_by,
-  performedAt: row.performed_at.replace(' ', 'T') + 'Z',
-  details: JSON.parse(row.details)
+    action: row.action,
+    entityType: row.entity_type,
+    entityId: row.entity_id,
+    performedBy: row.performed_by,
+    performedAt: row.performed_at.replace(' ', 'T') + 'Z',
+    details: JSON.parse(row.details)
 })
 
 exports.write = ({ action, entityType, entityId, performedBy, details }) =>
-  db.prepare(`INSERT INTO crud_log (action, entity_type, entity_id, performed_by, details)
-              VALUES (?, ?, ?, ?, ?)`)
-  .run(action, entityType, entityId, performedBy, details ? JSON.stringify(details) : null);
+    db.prepare(`INSERT INTO crud_log (action, entity_type, entity_id, performed_by, details)
+            VALUES (?, ?, ?, ?, ?)`)
+    .run(action, entityType, entityId, performedBy, details ? JSON.stringify(details) : null);
 
 exports.list = ({ action, sku, from, to, pageSize, offset }) => {
     const where = [];
@@ -32,9 +32,9 @@ exports.list = ({ action, sku, from, to, pageSize, offset }) => {
     const total = db.prepare(`SELECT COUNT(*) AS n FROM crud_log ${clause}`).get(...params).n;
     const rows = db.prepare(
         `SELECT * FROM crud_log ${clause}
-         ORDER BY id DESC
-         LIMIT ? OFFSET ?`
+        ORDER BY id DESC
+        LIMIT ? OFFSET ?`
     ).all(...params, pageSize, offset);
 
-    return { items: rows.map(toLog), total };
+    return { logs: rows.map(toLog), total };
 };

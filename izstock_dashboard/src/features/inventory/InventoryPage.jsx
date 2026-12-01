@@ -5,6 +5,7 @@ import { Alert, Button, Card, Form, Pagination, Spinner, Table } from 'react-boo
 import { batchDeleteItems, deleteItem } from '../../api/items';
 import { useDebouncedValue } from '../../hooks/useDebounceValue';
 import { useItems } from './useItems';
+import ActivityLog from '../logs/ActivityLogs';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
 
 const PAGE_SIZE = 15;
@@ -16,6 +17,7 @@ export default function InventoryPage() {
   const q = useDebouncedValue(query.trim());
   const [pg, setPage] = useState(1);
   const { items, total, loading, error, refresh } = useItems({ q, pg, pgSize: PAGE_SIZE });
+  const [logTick, setLogTick] = useState(0);
 
   const [selected, setSelected] = useState(() => new Set()); // SKUs
   const [pending, setPending] = useState([]);                // [{ sku, name }] awaiting confirmation
@@ -83,6 +85,7 @@ export default function InventoryPage() {
       });
       setPending([]);
       refresh();
+      setLogTick((t) => t + 1);
     } catch (err) {
       setDeleteError(err.message);
     } finally {
@@ -203,10 +206,7 @@ export default function InventoryPage() {
 
         {/* placeholder for CRUD log */}
         <div className="col-lg-4">
-          <Card>
-            <Card.Header><h2 className="h5 mb-0">Activity log</h2></Card.Header>
-            <Card.Body className="text-muted">Coming soon.</Card.Body>
-          </Card>
+          <ActivityLog refreshKey={logTick} />
         </div>
       </div>
 
