@@ -7,8 +7,8 @@ const { parsePagination, buildPage } = require('../utils/pagination.js');
 const bad = (msg, field) => new AppError(422, 'VALIDATION_FAILED', msg, field && [{ field }]);
 
 const assertKnownFields = (body, allowed) => {
-  const unknown = Object.keys(body ?? {}).filter((k) => !allowed.includes(k));
-  if (unknown.length) throw new AppError(400, 'MALFORMED_REQUEST', 'Unknown field(s) in body', unknown);
+    const unknown = Object.keys(body ?? {}).filter((k) => !allowed.includes(k));
+    if (unknown.length) throw new AppError(400, 'MALFORMED_REQUEST', 'Unknown field(s) in body', unknown);
 };
 
 const validName = (v) => typeof v === 'string' && v.trim().length >= 1 && v.trim().length <= 120;
@@ -35,7 +35,7 @@ exports.create = (body, role) => {
     };
     db.transaction(() => {
         itemModel.create(item);
-        logModel.write({ action: 'create', entityType: 'item', entityId: sku, performedBy: role });
+        logModel.write({ action: 'create', entityType: 'item', entityId: sku, performedBy: role, details: { name: item.name } });
     })();
     return itemModel.findBySku(sku);
 };
@@ -58,8 +58,9 @@ exports.update = (sku, body, role) => {
 
 exports.remove = (sku, role) => {
     db.transaction(() => {
+        item = itemModel.findBySku(sku);
         if (!itemModel.remove(sku)) throw new AppError(404, 'NOT_FOUND', 'Item not found');
-        logModel.write({ action: 'delete', entityType: 'item', entityId: sku, performedBy: role });
+        logModel.write({ action: 'delete', entityType: 'item', entityId: sku, performedBy: role, details: { name: item.name } });
     })();
 };
 

@@ -14,13 +14,22 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.izstock_mobile_app.R
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
+
+
+const val SYNC_INTERVAL_MS = 5000
 
 // Stateful: owns the ViewModel. This is what navigation will call later.
 @Composable
@@ -30,6 +39,15 @@ fun MapScreen(
     modifier: Modifier = Modifier,
     viewModel: MapViewModel = viewModel()
 ) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                viewModel.checkForUpdate()
+                delay(SYNC_INTERVAL_MS.milliseconds)
+            }
+        }
+    }
     val uiState = viewModel.state.collectAsStateWithLifecycle().value
     MapContent(
         uiState = uiState,
@@ -39,6 +57,7 @@ fun MapScreen(
         modifier = modifier
     )
 }
+
 
 @Composable
 fun MapContent(

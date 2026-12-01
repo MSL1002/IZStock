@@ -10,6 +10,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
 import kotlin.collections.emptyList
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -59,7 +61,9 @@ class SearchViewModel(app: Application) : AndroidViewModel(app) {
 
     private companion object {
         const val PAGE_SIZE = 20
-        const val CACHE_TTL_MS = 2 * 60 * 1000L
+        // commented out for demo purposes
+        //const val CACHE_TTL_MS = 2 * 60 * 1000L
+        const val CACHE_TTL_MS = 0L
     }
 
     private val _query = MutableStateFlow("")
@@ -85,13 +89,14 @@ class SearchViewModel(app: Application) : AndroidViewModel(app) {
         .distinctUntilChanged()
         .mapLatest { q ->
             if (q.isEmpty()) emptyList()
-            else repo.suggest(q) ?: try {
-                ApiClient.api.suggest(q).items
-            } catch (e: CancellationException){
+            else try {
+                withTimeout(1500.milliseconds) { ApiClient.api.suggest(q).items }
+            } catch (e: TimeoutCancellationException) {
+                repo.suggest(q) ?: emptyList()      // slow or offline: use the local index
+            } catch (e: CancellationException) {
                 throw e
-            }catch (e: Exception){
-                android.util.Log.e("Suggest", "Suggest failed for '$q'", e)
-                emptyList()
+            } catch (e: Exception) {
+                repo.suggest(q) ?: emptyList()
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())

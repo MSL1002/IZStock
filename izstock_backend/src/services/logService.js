@@ -31,7 +31,7 @@ exports.get = (query) => {
         throw bad('from', 'from must be <= to');
     }
 
-    const { items, total } = logModel.list({
+    const { logs, total } = logModel.list({
         action,
         sku: query.sku?.trim() || undefined,
         from,
@@ -39,5 +39,5 @@ exports.get = (query) => {
         pageSize: pg.pageSize,
         offset: pg.offset,
     });
-    return buildPage(items, total, pg);
+    return buildPage(logs, total, pg);
 };
