@@ -3,9 +3,7 @@ export const ACTIONS = [
     { value: 'update', label: 'Edited', variant: 'primary' },
     { value: 'delete', label: 'Deleted', variant: 'danger' },
     { value: 'batch_delete', label: 'Batch deleted', variant: 'danger' },
-    { value: 'move', label: 'Moved', variant: 'warning' },
-    { value: 'move_shelf', label: 'Shelves moved', variant: 'warning' },
-    { value: 'move_aisle', label: 'Aisles renumbered', variant: 'warning' },
+    { value: 'move', label: 'Moved', variant: 'warning' }
 ];
 
 const BY_VALUE = Object.fromEntries(ACTIONS.map((a) => [a.value, a]));
@@ -46,10 +44,6 @@ export function describe(entry, shelfLabel = () => undefined) {
             return `Deleted ${d.skus?.length ?? 'several'} items`;
         case 'move':
             return `Moved from ${shelf(d.from)} to ${shelf(d.to)}`;
-        case 'move_shelf':
-            return `Moved ${d.moves?.length ?? 'some'} shelf(s) to other aisles`;
-        case 'move_aisle':
-            return `Renumbered ${d.moves?.length ?? 'some'} aisle(s)`;
         default:
             return entry.entityType === 'map'
                 ? `Saved the store map${d.version ? ` (version ${d.version})` : ''}`
