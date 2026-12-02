@@ -20,7 +20,6 @@ export const formatTime = (s) =>
     parseTime(s).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
 
 const FIELD = { name: 'name', price: 'price', quantity: 'quantity', imageUrl: 'image' };
-const show = (v) => (v === null || v === undefined ? 'none' : String(v));
 
 // shelfLabel(id) -> readable text or undefined, deleted shelves fall back to "a shelf".
 export function describe(entry, shelfLabel = () => undefined) {
@@ -33,10 +32,14 @@ export function describe(entry, shelfLabel = () => undefined) {
             console.log(`Added ${d.name ? `${d.name}` : 'an item'}`);
             return `Added ${d.name ? `${d.name}` : 'an item'}`;
         case 'update': {
-            const parts = Object.entries(d.changes ?? {}).map(
-                ([f, c]) => `${FIELD[f] ?? f}: ${show(c.from)} → ${show(c.to)}`
+            if(entry.entityType === "map"){
+                return 'Updated the map'
+            }
+            if( d.imageUrl ) d.imageUrl = "Updated Image";
+            const parts = Object.entries(d ?? {}).map(
+                ([f, c]) => `${FIELD[f] ?? f} -> ${c}`
             );
-            return parts.length ? `Changed ${parts.join(', ')}` : 'Edited the item';
+            return parts.length ? `Changed ${parts.join(", ")}` : 'Edited the item';
         }
         case 'delete':
             return `Deleted ${d.name ? `"${d.name}"` : 'the item'}`;
