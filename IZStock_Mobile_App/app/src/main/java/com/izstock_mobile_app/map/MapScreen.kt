@@ -28,7 +28,7 @@ import com.izstock_mobile_app.R
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
-
+// CHANGE BACK TO 5000 MS AFTER DEMO
 const val SYNC_INTERVAL_MS = 100
 
 // Stateful: owns the ViewModel. This is what navigation will call later.
